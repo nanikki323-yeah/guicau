@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giáng Sinh Diệu Kỳ - pHnam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --emerald: #0A5B3D;
+            --ruby: #BF2A36;
+            --gold: #FFD700;
+            --snow: #FFFFFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #010a13;
+            color: var(--snow);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- PHẦN 1: BAO THƯ KHỞI ĐẦU --- */
+        #envelope-wrapper {
+            position: fixed;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 1s ease;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+        }
+
+        .envelope {
+            width: 350px;
+            height: 250px;
+            background: #c0392b;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            cursor: pointer;
+            border: 4px solid #a83226;
+        }
+
+        /* Nắp bao thư */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 175px solid transparent;
+            border-right: 171px solid transparent;
+            border-top: 130px solid #e74c3c;
+            z-index: 2;
+        }
+
+        .open-text {
+            z-index: 10;
+            background: var(--gold);
+            color: #333;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .open-text:hover { transform: scale(1.1); background: #fff; }
+
+        /* --- PHẦN 2: THẾ GIỚI CẦU TUYẾT (ẨN LÚC ĐẦU) --- */
+        #globe-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.5s ease;
+            z-index: 1;
+        }
+
+        .globe {
+            width: 90vh; height: 90vh;
+            max-width: 95vw; max-height: 95vw;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, #1a3a5a 0%, #010a13 100%);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 80px rgba(173, 216, 230, 0.3);
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+
+        /* --- LÁ THƯ TRONG CẦU TUYẾT --- */
+        .letter-paper {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            z-index: 5;
+            background: #fff;
+            color: #333;
+            padding: 40px;
+            width: 80%;
+            max-width: 450px;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transition: all 0.8s ease-in-out;
+            border-top: 15px solid var(--ruby);
+        }
+
+        .letter-paper.hide {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 { font-family: 'Great Vibes', cursive; color: var(--ruby); font-size: 2.8rem; margin-bottom: 15px; }
+        .message { font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; font-weight: 400; }
+
+        .claim-btn {
+            background: var(--emerald);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+        .claim-btn:hover { background: var(--ruby); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* --- ÔNG GIÀ NOEL XUẤT HIỆN --- */
+        #santa-reveal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-align: center;
+            display: none;
+            width: 90%;
+        }
+
+        .santa-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            display: block;
+            animation: santaFloat 2s infinite alternate ease-in-out;
+            filter: drop-shadow(0 0 20px var(--gold));
+        }
+
+        .santa-bubble {
+            background: white;
+            color: var(--ruby);
+            padding: 20px 30px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            border: 4px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            display: inline-block;
+            line-height: 1.4;
+        }
+
+        @keyframes santaFloat {
+            from { transform: translateY(0) rotate(-5deg); }
+            to { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        /* Magic Particles */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            animation: magicRise 2s forwards ease-out;
+        }
+        @keyframes magicRise {
+            0% { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio -->
+    <audio id="bg-music" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2020/12/Ambient-Christmas-Music-Piano.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfx-magic">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- BAO THƯ -->
+    <div id="envelope-wrapper">
+        <div class="envelope" onclick="startExperience()">
+            <button class="open-text">Mở ra điiii</button>
+        </div>
+    </div>
+
+    <!-- THẾ GIỚI CẦU TUYẾT -->
+    <div id="globe-container">
+        <div class="globe">
+            <canvas id="snow-canvas"></canvas>
+            
+            <!-- LÁ THƯ -->
+            <div class="letter-paper" id="main-letter">
+                <h1>Gửi pHnam...</h1>
+                <p class="message">Gửi người anh em pHnam, Chúc bạn một mùa Noel tràn ngập niềm vui và hạnh phúc. Chúc bạn học tập, thi cử thuận lợi. Mong mọi điều may mắn, tốt đẹp sẽ đến với bạn 🎄.</p>
+                <button class="claim-btn" onclick="activateWish()">Claim lời chúc thành hiện thực</button>
+            </div>
+
+            <!-- ÔNG GIÀ NOEL (ẨN) -->
+            <div id="santa-reveal">
+                <span class="santa-icon">🎅🦌✨</span>
+                <div class="santa-bubble">
+                    Hô hô, lời chúc sẽ hiệu nghiệm bắt đầu từ giờ phút này!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        const sfx = document.getElementById('sfx-magic');
+
+        // 1. Mở bao thư và hiện cầu tuyết
+        function startExperience() {
+            sfx.play();
+            music.play();
+            music.volume = 0.3;
+
+            const wrapper = document.getElementById('envelope-wrapper');
+            wrapper.style.opacity = '0';
+            setTimeout(() => {
+                wrapper.style.display = 'none';
+                const globe = document.getElementById('globe-container');
+                globe.style.visibility = 'visible';
+                globe.style.opacity = '1';
+            }, 1000);
+        }
+
+        // 2. Kích hoạt lời chúc (Claim)
+        function activateWish() {
+            sfx.currentTime = 0;
+            sfx.play();
+
+            // Làm lá thư biến mất
+            const letter = document.getElementById('main-letter');
+            letter.classList.add('hide');
+
+            // Tạo hiệu ứng hạt lấp lánh nổ ra
+            for (let i = 0; i < 60; i++) {
+                createSparkle(window.innerWidth / 2, window.innerHeight / 2);
+            }
+
+            // Hiện Ông già Noel sau khi lá thư biến mất
+            setTimeout(() => {
+                const santa = document.getElementById('santa-reveal');
+                santa.style.display = 'block';
+                
+                // Tăng cường mật độ tuyết rơi
+                for(let i=0; i<100; i++) particles.push(new Snowflake());
+            }, 800);
+        }
+
+        function createSparkle(x, y) {
+            const p = document.createElement('div');
+            p.className = 'sparkle';
+            p.innerHTML = ['✨','❄️','⭐','🌟'][Math.floor(Math.random()*4)];
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.style.setProperty('--mx', (Math.random() - 0.5) * 600 + 'px');
+            p.style.setProperty('--my', (Math.random() - 0.5) * 600 + 'px');
+            p.style.fontSize = Math.random() * 20 + 15 + 'px';
+            p.style.color = varColor();
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 2000);
+        }
+
+        function varColor() {
+            return ['#FFD700', '#FFFFFF', '#ADD8E6'][Math.floor(Math.random()*3)];
+        }
+
+        /**
+         * HỆ THỐNG TUYẾT RƠI (CANVAS)
+         */
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerHeight * 0.9;
+            canvas.height = window.innerHeight * 0.9;
+        }
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+
+        class Snowflake {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speed = Math.random() * 1 + 0.5;
+                this.velX = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.3;
+            }
+            update() {
+                this.y += this.speed;
+                this.x += this.velX;
+                if (this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 120; i++) particles.push(new Snowflake());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
